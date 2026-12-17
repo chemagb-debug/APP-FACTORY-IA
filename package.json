@@ -1,0 +1,22 @@
+{
+  "name": "app-factory-ai",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "APP FACTORY AI: plataforma que crea aplicaciones a partir de una descripción",
+  "scripts": {
+    "start": "node --no-warnings server/index.js",
+    "dev": "node --no-warnings --watch server/index.js",
+    "test": "node --no-warnings --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=22.5"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.22.0",
+    "archiver": "^7.0.1",
+    "express": "^4.21.2",
+    "jsdom": "^25.0.1",
+    "multer": "^2.5.0"
+  }
+}

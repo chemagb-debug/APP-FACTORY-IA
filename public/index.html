@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#070914">
+  <title>APP FACTORY AI · Tu fábrica de aplicaciones</title>
+  <link rel="icon" href="/logo.svg">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+  <header class="topbar" id="topbar" hidden>
+    <a href="#/" class="brand"><img src="/logo.svg" alt=""><span>APP FACTORY <b>AI</b></span></a>
+    <nav class="topnav">
+      <a href="#/" data-nav="home">Crear</a>
+      <a href="#/proyectos" data-nav="projects">Mis aplicaciones</a>
+      <button class="link" id="helpBtn" type="button">¿Cómo funciona?</button>
+    </nav>
+    <div class="user">
+      <span class="usage" id="usage" title="Uso de IA este mes"></span>
+      <span id="userName"></span>
+      <button class="btn small ghost" id="logoutBtn" type="button">Salir</button>
+    </div>
+  </header>
+  <main id="app" class="container"></main>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <dialog id="help" class="dialog">
+    <h2>Así se crea tu aplicación</h2>
+    <ol class="steps-list">
+      <li><b>Cuéntanos tu idea</b> con tus palabras, como se la contarías a un amigo.</li>
+      <li><b>Añade fotos o tu logotipo</b> si quieres que aparezcan en la app.</li>
+      <li><b>Responde a unas preguntas</b> sencillas si nos falta algún dato.</li>
+      <li><b>Prueba tu aplicación</b> en el móvil de la pantalla: pulsa botones, navega, añade datos.</li>
+      <li><b>Pide cambios hablando</b>: «pon los botones más grandes», «añade una pantalla de favoritos».</li>
+      <li><b>Descárgala</b> cuando te guste.</li>
+    </ol>
+    <p class="muted">No tienes que escribir código ni instalar nada.</p>
+    <form method="dialog"><button class="btn primary">Entendido</button></form>
+  </dialog>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

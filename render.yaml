@@ -1,0 +1,23 @@
+# Despliegue en Render (https://render.com) en un clic: New > Blueprint > este repositorio.
+services:
+  - type: web
+    name: app-factory-ai
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: PREVIEW_MODE
+        value: same
+      - key: SECURE_COOKIES
+        value: "true"
+      - key: AI_MONTHLY_BUDGET_USD
+        value: "20"
+      - key: APP_SECRET
+        generateValue: true
+      # Render te pedirá estos dos valores al crear el servicio:
+      - key: INVITE_CODE
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
