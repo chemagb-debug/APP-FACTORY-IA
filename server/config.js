@@ -24,6 +24,11 @@ export const config = {
   monthlyBudgetUsd: Number(process.env.AI_MONTHLY_BUDGET_USD || 20),
   maxFixAttempts: Number(process.env.AI_MAX_FIX_ATTEMPTS || 2),
   maxUploadMb: Number(process.env.MAX_UPLOAD_MB || 15),
+  // Fase 5: compilación Android con GitHub Actions
+  githubBuildToken: process.env.GITHUB_BUILD_TOKEN || '',
+  githubBuildRepo: process.env.GITHUB_BUILD_REPO || '',
+  // Dirección pública de la plataforma (Render la define sola en RENDER_EXTERNAL_URL).
+  publicUrl: (process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || '').replace(/\/$/, ''),
 };
 
 // Precios por millón de tokens (USD). Actualizar si cambian.
@@ -36,4 +41,8 @@ export const PRICES = {
 
 export function aiEnabled() {
   return Boolean(config.anthropicKey);
+}
+
+export function buildsEnabled() {
+  return Boolean(config.githubBuildToken && config.githubBuildRepo && config.publicUrl);
 }

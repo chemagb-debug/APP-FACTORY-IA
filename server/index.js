@@ -7,7 +7,8 @@ import multer from 'multer';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { config, aiEnabled } from './config.js';
+import { config, aiEnabled, buildsEnabled } from './config.js';
+import { hooks, startBuild as startAndroidBuild, listBuilds, buildDir } from './builds.js';
 import { db } from './db.js';
 import { hashPassword, verifyPassword, createSession, destroySession, loadUser, requireUser, rateLimit } from './auth.js';
 import { uploadsDir, versionDir, deleteProjectFiles, listAllFiles } from './storage.js';
@@ -86,7 +87,7 @@ function previewUrl(req, projectId, version) {
 
 // ---------- Estado general ----------
 app.get('/api/health', (_req, res) => {
-  res.json({ ok: true, ai: aiEnabled(), models: aiEnabled() ? config.models : null, invite_required: Boolean(process.env.INVITE_CODE) });
+  res.json({ ok: true, ai: aiEnabled(), builds: buildsEnabled(), models: aiEnabled() ? config.models : null, invite_required: Boolean(process.env.INVITE_CODE) });
 });
 
 // ---------- Cuentas ----------
@@ -164,6 +165,8 @@ app.get('/api/projects/:id', requireUser, (req, res) => {
     versions,
     messages,
     preview_url: p.current_version ? previewUrl(req, p.id, p.current_version) : null,
+    builds: listBuilds(p.id),
+    builds_enabled: buildsEnabled(),
   });
 });
 
@@ -232,6 +235,28 @@ app.get('/api/projects/:id/download', requireUser, (req, res) => {
   streamZip(res, p, v);
 });
 
+// ---------- Fase 5: APK y AAB ----------
+app.post('/api/projects/:id/builds', requireUser, async (req, res) => {
+  const p = ownProject(req, res);
+  if (!p) return;
+  try {
+    res.json({ id: await startAndroidBuild(p) });
+  } catch (e) {
+    res.status(409).json({ error: e.message });
+  }
+});
+
+app.get('/api/projects/:id/builds/:bid/:kind(apk|aab)', requireUser, (req, res) => {
+  const p = ownProject(req, res);
+  if (!p) return;
+  const b = db.prepare("SELECT * FROM builds WHERE id = ? AND project_id = ? AND status = 'ok'").get(Number(req.params.bid), p.id);
+  const file = b && path.join(buildDir(p.id, b.id), `app.${req.params.kind}`);
+  if (!file || !fs.existsSync(file)) return res.status(404).json({ error: 'Ese archivo ya no está disponible.' });
+  const slug = p.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').toLowerCase() || 'mi-app';
+  res.setHeader('Content-Type', req.params.kind === 'apk' ? 'application/vnd.android.package-archive' : 'application/octet-stream');
+  res.download(file, `${slug}-${b.version_name}.${req.params.kind}`);
+});
+
 app.delete('/api/projects/:id', requireUser, (req, res) => {
   const p = ownProject(req, res);
   if (!p) return;
@@ -240,6 +265,9 @@ app.delete('/api/projects/:id', requireUser, (req, res) => {
   deleteProjectFiles(p.id);
   res.json({ ok: true });
 });
+
+// Enlaces firmados que usa el servidor de compilación (GitHub Actions).
+app.use('/hooks', hooks);
 
 // ---------- Vista previa en el mismo dominio (modo PREVIEW_MODE=same) ----------
 if (PREVIEW_SAME) app.get('/p/:token/*', servePreview);

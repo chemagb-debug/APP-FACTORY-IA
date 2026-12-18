@@ -16,7 +16,12 @@ services:
         value: "20"
       - key: APP_SECRET
         generateValue: true
-      # Render te pedirá estos dos valores al crear el servicio:
+      # Fase 5: compilación Android con GitHub Actions en este mismo repositorio.
+      - key: GITHUB_BUILD_REPO
+        value: chemagb-debug/APP-FACTORY-IA
+      - key: GITHUB_BUILD_TOKEN
+        sync: false
+      # Render te pedirá estos valores al crear el servicio:
       - key: INVITE_CODE
         sync: false
       - key: ANTHROPIC_API_KEY

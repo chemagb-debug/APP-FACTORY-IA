@@ -48,3 +48,32 @@ export function streamZip(res, project, version) {
   );
   zip.finalize();
 }
+
+// Firma genérica para enlaces de un uso concreto (p. ej. compilaciones): "propósito.id.caducidad.firma".
+export function signToken(purpose, id, minutes) {
+  const exp = Math.floor(Date.now() / 1000) + minutes * 60;
+  const payload = `${purpose}.${id}.${exp}`;
+  return `${payload}.${crypto.createHmac('sha256', secret).update(payload).digest('base64url')}`;
+}
+export function verifyToken(token, purpose) {
+  const parts = String(token).split('.');
+  if (parts.length !== 4 || parts[0] !== purpose) return null;
+  const expected = crypto.createHmac('sha256', secret).update(parts.slice(0, 3).join('.')).digest('base64url');
+  if (parts[3].length !== expected.length || !crypto.timingSafeEqual(Buffer.from(parts[3]), Buffer.from(expected))) return null;
+  if (Number(parts[2]) < Date.now() / 1000) return null;
+  return Number(parts[1]);
+}
+
+// Cifrado de datos sensibles en disco (claves de firma) con AES-256-GCM.
+const encKey = crypto.createHash('sha256').update(`${secret}:claves-de-firma`).digest();
+export function encrypt(buf) {
+  const iv = crypto.randomBytes(12);
+  const c = crypto.createCipheriv('aes-256-gcm', encKey, iv);
+  const data = Buffer.concat([c.update(buf), c.final()]);
+  return Buffer.concat([iv, c.getAuthTag(), data]);
+}
+export function decrypt(buf) {
+  const d = crypto.createDecipheriv('aes-256-gcm', encKey, buf.subarray(0, 12));
+  d.setAuthTag(buf.subarray(12, 28));
+  return Buffer.concat([d.update(buf.subarray(28)), d.final()]);
+}

@@ -215,7 +215,7 @@ function projectCard(p) {
 // ---------- proyecto ----------
 const project = { tab: 'chat', device: 'phone', data: null, sel: {} };
 
-async function renderProject(id) {
+async function renderProject(id, keepTab) {
   let data;
   try { data = await api(`/api/projects/${id}`); } catch (e) { $app.innerHTML = `<div class="card empty">${esc(e.message)} <p><a href="#/proyectos">Volver</a></p></div>`; return; }
   const prev = project.data;
@@ -231,13 +231,16 @@ async function renderProject(id) {
       ${timeline(p)}
       <div id="projectBody"></div></div>`;
     drawProjectBody();
+  } else if (project.tab === 'download' && JSON.stringify(prev.builds) !== JSON.stringify(data.builds)) {
+    drawTab();
   } else if (p.status === 'building' || p.status === 'analyzing') {
     updateBuilding(p);
     if (p.status === 'building' && p.current_version) drawMessages();
   }
-  if (p.status === 'analyzing' || p.status === 'building') {
+  const buildBusy = (data.builds || []).some((b) => b.status === 'queued');
+  if (p.status === 'analyzing' || p.status === 'building' || buildBusy) {
     clearInterval(state.pollTimer);
-    state.pollTimer = setInterval(() => { if (location.hash === `#/proyecto/${id}`) renderProject(id); }, 2000);
+    state.pollTimer = setInterval(() => { if (location.hash === `#/proyecto/${id}`) renderProject(id); }, buildBusy && p.status === 'ready' ? 6000 : 2000);
   } else {
     clearInterval(state.pollTimer);
     if (prev && prev.project.id === p.id && (prev.project.status === 'building' || prev.project.status === 'analyzing')) {
@@ -433,8 +436,13 @@ function drawTab() {
         <button class="btn small ghost" id="copyLink">Copiar enlace</button></div>
       <div class="download-option"><div class="ico">📦</div><div class="grow"><b>Código completo de la app (ZIP)</b><div class="muted" style="font-size:.9rem">Tu aplicación entera, versión ${p.current_version}. Es tuya.</div></div>
         <a class="btn small primary" href="/api/projects/${p.id}/download">Descargar</a></div>
-      <div class="download-option soon"><div class="ico">🤖</div><div class="grow"><b>APK para instalar en Android</b><div class="muted" style="font-size:.9rem">Se activa con el servidor de compilación Android (Fase 5).</div></div><span class="tag-soon">Fase 5</span></div>
-      <div class="download-option soon"><div class="ico">▶️</div><div class="grow"><b>AAB para Google Play</b><div class="muted" style="font-size:.9rem">Firmado con tu clave guardada de forma segura (Fase 5).</div></div><span class="tag-soon">Fase 5</span></div>`;
+      ${androidSection()}`;
+    const bb = document.getElementById('buildApk');
+    if (bb) bb.addEventListener('click', async () => {
+      bb.disabled = true;
+      try { await api(`/api/projects/${p.id}/builds`, { method: 'POST' }); toast('Fabricando tu app Android…'); renderProject(p.id, true); }
+      catch (x) { toast(x.message, true); bb.disabled = false; }
+    });
     document.getElementById('copyLink').addEventListener('click', async () => {
       const link = new URL(project.data.preview_url, location.href).href; try { await navigator.clipboard.writeText(link); toast('Enlace copiado'); } catch { prompt('Copia este enlace:', link); }
     });
@@ -449,6 +457,26 @@ function drawTab() {
         <li><b>Siempre lo decides tú:</b> el botón final de «Enviar a revisión» lo pulsas tú.</li>
       </ul>`;
   }
+}
+
+function androidSection() {
+  const { project: p, builds = [], builds_enabled } = project.data;
+  if (!builds_enabled) {
+    return `<div class="notice info"><b>APK y AAB:</b> falta conectar el servidor de compilación (GitHub) en la configuración. Cuando esté, aquí aparecerá el botón para fabricar tu app Android.</div>`;
+  }
+  const busy = builds.some((b) => b.status === 'queued');
+  const row = (b) => {
+    if (b.status === 'queued') return `<div class="download-option"><div class="ico">⚙️</div><div class="grow"><b>Fabricando la versión ${esc(b.version_name)}…</b><div class="muted" style="font-size:.9rem">Tarda entre 5 y 10 minutos. Puedes salir de esta pantalla.</div></div><span class="status building">En marcha</span></div>`;
+    if (b.status === 'failed') return `<div class="download-option"><div class="ico">⚠️</div><div class="grow"><b>Versión ${esc(b.version_name)}</b><div class="muted" style="font-size:.9rem">${esc(b.error || 'No se pudo fabricar.')}</div></div></div>`;
+    return `<div class="download-option"><div class="ico">🤖</div><div class="grow"><b>Versión ${esc(b.version_name)}</b><div class="muted" style="font-size:.9rem">De la versión ${b.version} de tu app · ${new Date((b.finished_at || b.created_at) + 'Z').toLocaleString()}</div></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">${b.has_apk ? `<a class="btn small primary" href="/api/projects/${p.id}/builds/${b.id}/apk">APK</a><a class="btn small ghost" href="/api/projects/${p.id}/builds/${b.id}/aab">AAB</a>` : '<span class="tag-soon">Ya no disponible</span>'}</div></div>`;
+  };
+  return `<h3 style="margin-top:22px">App Android</h3>
+    <p class="muted" style="font-size:.9rem"><b>APK</b>: para instalar directamente en un móvil Android. <b>AAB</b>: el archivo que pide Google Play. Los dos van firmados con la clave de tu app.</p>
+    <button class="btn primary" id="buildApk" ${busy ? 'disabled' : ''} style="width:100%;margin-bottom:12px">🤖 Fabricar APK y AAB de la versión ${p.current_version}</button>
+    ${builds.map(row).join('')}
+    <details class="muted" style="font-size:.88rem;margin-top:8px"><summary>¿Cómo instalo el APK en mi móvil?</summary>
+      <ol><li>Abre esta página en tu móvil Android y pulsa «APK».</li><li>Cuando termine la descarga, ábrela.</li><li>Si el móvil lo pide, permite «Instalar aplicaciones desconocidas» para tu navegador.</li><li>Pulsa «Instalar».</li></ol></details>`;
 }
 
 function drawMessages() {

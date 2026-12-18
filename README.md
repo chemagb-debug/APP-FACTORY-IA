@@ -16,7 +16,9 @@ Arquitectura completa, estado por fases y servicios necesarios: [docs/ARQUITECTU
 - Descarga del código completo de la app (ZIP).
 - Control del gasto de IA por usuario y mes.
 
-Pendiente (fases 5 a 7): compilación de APK/AAB firmados, asistente de Google Play, pruebas en Android real.
+- Fabricación de APK y AAB firmados con GitHub Actions (Fase 5).
+
+Pendiente (fases 6 y 7): asistente de Google Play, pagos, pruebas en Android real.
 
 ## Ponerlo en marcha
 

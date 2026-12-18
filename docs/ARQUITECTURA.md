@@ -84,7 +84,7 @@ Cada versión pasa por `checker.js` antes de mostrarse:
 | 2. Asistente que interpreta | Plan en lenguaje sencillo, preguntas solo si faltan datos, mejoras opcionales que el usuario acepta, avisos de limitaciones | **Funciona** (requiere clave de IA) |
 | 3. Generación real | App completa con pantallas, navegación, datos guardados, iconos, logotipo, adaptable; pruebas y autocorrección | **Funciona** (requiere clave de IA) |
 | 4. Vista previa y cambios por chat | Móvil/tablet en pantalla, enlace para el móvil real, cambios conversacionales, versiones, restaurar | **Funciona** (requiere clave de IA) |
-| 5. Compilación APK/AAB | Ver sección 5 | Diseñada, pendiente |
+| 5. Compilación APK/AAB | APK y AAB firmados con GitHub Actions + Capacitor, clave por app cifrada, descarga | **Funciona** (necesita GITHUB_BUILD_TOKEN) |
 | 6. Asistente Google Play | Ver sección 6 | Diseñada, pendiente |
 | 7. Pruebas, seguridad, optimización | Ver sección 7 | Parcial (pruebas básicas hechas) |
 
@@ -92,7 +92,15 @@ Cada versión pasa por `checker.js` antes de mostrarse:
 (lista con alta/edición/borrado, buscador, favoritos, ajustes) con el nombre, colores y logotipo del usuario.
 Sirve para probar la plataforma; no sustituye a la IA y la interfaz lo indica claramente.
 
-## 5. Fase 5: compilación real de APK y AAB (diseño)
+## 5. Fase 5: compilación real de APK y AAB
+
+**Implementado (v0.2) con GitHub Actions**: al pulsar «Fabricar APK y AAB», la plataforma (`server/builds.js`) lanza el workflow
+`.github/workflows/build-android.yml` con enlaces firmados y de corta duración. El workflow descarga la versión, descarga la clave de firma
+(enlace de un solo uso), ejecuta `build-android/build.sh` (Capacitor 9, iconos y splash con `@capacitor/assets`, Gradle `assembleRelease bundleRelease`
+firmado) y devuelve APK, AAB y, la primera vez, el almacén de claves, que la plataforma guarda cifrado (AES-256-GCM).
+Cada compilación sube `versionCode`. Si el workflow falla, avisa a la plataforma; si no responde en 45 minutos se da por fallida.
+
+Diseño original y evolución prevista:
 
 - **Trabajador de compilación**: imagen Docker con JDK 21, Android SDK (command-line tools, build-tools, platform reciente), Node y Capacitor.
   Proceso: copiar `www/` de la versión → `npx cap add android` con `appId` único por proyecto → generar iconos y splash
