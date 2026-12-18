@@ -36,7 +36,7 @@ jobs:
 
       - uses: actions/setup-node@v5
         with:
-          node-version: "22"
+          node-version: "24"
 
       # El Android SDK ya viene instalado en los servidores ubuntu de GitHub (ANDROID_HOME).
       - name: Herramientas de imagen
@@ -50,7 +50,11 @@ jobs:
           APP_NAME: ${{ inputs.app_name }}
           VERSION_CODE: ${{ inputs.version_code }}
           VERSION_NAME: ${{ inputs.version_name }}
-        run: bash build-android/build.sh 2>&1 | tee build-android/build.log
+        shell: bash
+        run: |
+          set -o pipefail
+          bash build-android/build.sh 2>&1 | tee build-android/build.log
+          test -f build-android/out/app.apk && test -f build-android/out/app.aab
 
       - name: Devolver los archivos a la plataforma
         if: success() && inputs.upload_url != ''
