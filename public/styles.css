@@ -11,11 +11,12 @@
   --ok: #34d399;
   --warn: #fbbf24;
   --err: #f87171;
-  --grad: linear-gradient(135deg, var(--blue), var(--violet));
+  --grad: linear-gradient(135deg, #2563eb, #7c3aed);
   --radius: 20px;
   --shadow: 0 20px 60px rgba(10, 10, 40, 0.55);
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html, body { margin: 0; }
 body {
   font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -63,7 +64,7 @@ h1, h2, h3 { line-height: 1.2; margin: 0 0 .5em; }
 }
 .btn:active { transform: scale(.98); }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
-.btn.primary { background: var(--grad); box-shadow: 0 8px 30px rgba(110, 100, 255, .45); color: #fff; }
+.btn.primary { background: var(--grad); box-shadow: 0 8px 30px rgba(110, 100, 255, .45); color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.45); }
 .btn.primary:hover:not(:disabled) { box-shadow: 0 10px 40px rgba(130, 110, 255, .7); }
 .btn.ghost { background: var(--card); border-color: var(--card-b); }
 .btn.ghost:hover { border-color: rgba(160, 170, 255, .4); }
@@ -90,7 +91,7 @@ h1, h2, h3 { line-height: 1.2; margin: 0 0 .5em; }
 .hero li span { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; background: var(--grad); font-size: .9rem; }
 .tabs { display: flex; gap: 6px; background: rgba(255,255,255,.04); padding: 6px; border-radius: 14px; margin-bottom: 20px; }
 .tabs button { flex: 1; min-height: 42px; border: 0; border-radius: 10px; background: none; color: var(--muted); font: inherit; font-weight: 700; cursor: pointer; }
-.tabs button.active { background: var(--grad); color: #fff; }
+.tabs button.active { background: var(--grad); color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.45); }
 
 /* ---------- Formularios ---------- */
 label { display: block; font-weight: 600; margin: 16px 0 8px; }
@@ -191,7 +192,7 @@ textarea { resize: vertical; }
 .messages { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 4px; }
 .msg { max-width: 92%; padding: 12px 14px; border-radius: 16px; white-space: pre-wrap; font-size: .95rem; }
 .msg.assistant { background: rgba(255,255,255,.05); border: 1px solid var(--card-b); align-self: flex-start; border-bottom-left-radius: 6px; }
-.msg.user { background: var(--grad); align-self: flex-end; border-bottom-right-radius: 6px; }
+.msg.user { color: #fff; background: var(--grad); align-self: flex-end; border-bottom-right-radius: 6px; }
 .msg.thinking { color: var(--cyan); }
 .chat-input { display: flex; gap: 8px; margin-top: 12px; }
 .chat-input textarea { min-height: 52px; max-height: 140px; }
