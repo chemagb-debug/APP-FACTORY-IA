@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#4f7cff">
+  <title>Mis Gastos</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="assets/logo-tienda-1.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <img class="logo" src="assets/logo-tienda-1.png" alt="">
+    <div><h1>Mis Gastos</h1><p class="tag">Una app llamada &quot;Mis Gastos&quot; para apuntar gastos</p></div>
+  </header>
+  <main id="view"></main>
+  <nav class="tabs">
+    <a href="#inicio" data-tab="inicio">Inicio</a>
+    <a href="#nuevo" data-tab="nuevo">Añadir</a>
+    <a href="#favoritos" data-tab="favoritos">Favoritos</a>
+    <a href="#ajustes" data-tab="ajustes">Ajustes</a>
+  </nav>
+  <div id="toast" class="toast" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>

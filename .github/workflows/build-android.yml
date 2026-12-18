@@ -1,0 +1,82 @@
+# Fase 5: la plataforma lanza este workflow para fabricar el APK y el AAB de una app.
+# También se puede lanzar a mano (Actions > Compilar app Android > Run workflow) sin datos:
+# entonces compila la app de ejemplo de build-android/sample-www y deja los archivos como artefacto.
+name: Compilar app Android
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_id: { description: "Identificador de la compilación", required: false, default: "prueba" }
+      source_url: { description: "Enlace firmado al ZIP de la app", required: false, default: "" }
+      key_url: { description: "Enlace firmado de un solo uso a la clave de firma", required: false, default: "" }
+      upload_url: { description: "Enlace firmado para devolver los archivos", required: false, default: "" }
+      app_id: { description: "Identificador Android", required: false, default: "app.factory.demo" }
+      app_name: { description: "Nombre de la app", required: false, default: "App de prueba" }
+      version_code: { description: "Número de versión", required: false, default: "1" }
+      version_name: { description: "Nombre de versión", required: false, default: "1.0.0" }
+
+run-name: "Compilación ${{ inputs.build_id }}"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: build-android
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Herramientas de imagen
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick librsvg2-bin jq
+
+      - name: Compilar
+        env:
+          SOURCE_URL: ${{ inputs.source_url }}
+          KEY_URL: ${{ inputs.key_url }}
+          APP_ID: ${{ inputs.app_id }}
+          APP_NAME: ${{ inputs.app_name }}
+          VERSION_CODE: ${{ inputs.version_code }}
+          VERSION_NAME: ${{ inputs.version_name }}
+        run: bash build-android/build.sh 2>&1 | tee build-android/build.log
+
+      - name: Devolver los archivos a la plataforma
+        if: success() && inputs.upload_url != ''
+        env:
+          UPLOAD_URL: ${{ inputs.upload_url }}
+        run: |
+          cd build-android/out
+          ARGS=(-F status=ok -F apk=@app.apk -F aab=@app.aab)
+          [ -f upload.keystore ] && ARGS+=(-F keystore=@upload.keystore)
+          curl -fsS --retry 3 "${ARGS[@]}" "$UPLOAD_URL"
+
+      - name: Avisar del error a la plataforma
+        if: failure() && inputs.upload_url != ''
+        env:
+          UPLOAD_URL: ${{ inputs.upload_url }}
+        run: |
+          tail -c 6000 build-android/build.log > /tmp/tail.log || echo "Sin registro" > /tmp/tail.log
+          curl -fsS --retry 3 -F status=failed -F log=@/tmp/tail.log "$UPLOAD_URL"
+
+      - name: Guardar como artefacto (modo prueba)
+        if: success() && inputs.upload_url == ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-${{ inputs.build_id }}
+          path: |
+            build-android/out/app.apk
+            build-android/out/app.aab
+          retention-days: 3

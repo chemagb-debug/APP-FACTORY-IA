@@ -1,3 +1,6 @@
 node_modules/
 data/
 .env
+build-android/work/
+build-android/out/
+build-android/node_modules/

@@ -1,0 +1,15 @@
+{
+  "name": "Mis Gastos",
+  "short_name": "Mis Gastos",
+  "start_url": "index.html",
+  "display": "standalone",
+  "theme_color": "#4f7cff",
+  "background_color": "#0b1020",
+  "icons": [
+    {
+      "src": "assets/logo-tienda-1.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

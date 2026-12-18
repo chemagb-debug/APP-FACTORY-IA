@@ -1,0 +1,13 @@
+{
+  "name": "afa-android-builder",
+  "private": true,
+  "description": "Empaqueta una app generada por APP FACTORY AI como APK/AAB de Android con Capacitor",
+  "dependencies": {
+    "@capacitor/android": "9.2.0",
+    "@capacitor/cli": "9.2.0",
+    "@capacitor/core": "9.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "4.0.0"
+  }
+}
